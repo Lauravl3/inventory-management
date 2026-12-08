@@ -6,6 +6,9 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    // English on purpose: the t() fallback to English only works when a whole
+    // parent key is missing, not a single leaf inside an existing section.
+    restocking: 'Restocking',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },

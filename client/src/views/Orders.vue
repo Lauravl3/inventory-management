@@ -75,6 +75,44 @@
         </div>
       </div>
     </div>
+
+    <!-- Restocking orders: loaded independently of the orders above and not affected by global filters -->
+    <div class="card submitted-orders">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('orders.submittedOrders.title') }} ({{ submittedOrders.length }})</h3>
+      </div>
+      <div v-if="submittedLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="submittedError" class="error">{{ submittedError }}</div>
+      <div v-else-if="submittedOrders.length === 0" class="loading">{{ t('orders.submittedOrders.empty') }}</div>
+      <div v-else class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('orders.submittedOrders.table.orderNumber') }}</th>
+              <th>{{ t('orders.submittedOrders.table.items') }}</th>
+              <th>{{ t('orders.submittedOrders.table.total') }}</th>
+              <th>{{ t('orders.submittedOrders.table.submittedDate') }}</th>
+              <th>{{ t('orders.submittedOrders.table.leadTime') }}</th>
+              <th>{{ t('orders.submittedOrders.table.expectedDelivery') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in submittedOrders" :key="order.id">
+              <td><strong>{{ order.order_number }}</strong></td>
+              <td>
+                <div v-for="item in order.items" :key="item.sku" class="submitted-item">
+                  {{ item.name }} x {{ item.quantity }}
+                </div>
+              </td>
+              <td><strong>{{ currencySymbol }}{{ Number(order.total_value).toLocaleString() }}</strong></td>
+              <td>{{ formatDate(order.submitted_date) }}</td>
+              <td>{{ t('orders.submittedOrders.leadTimeDays', { count: order.lead_time_days }) }}</td>
+              <td>{{ formatDate(order.expected_delivery) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -146,14 +184,37 @@ export default {
     const formatDate = (dateString) => {
       const { currentLocale } = useI18n()
       const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
-      return new Date(dateString).toLocaleDateString(locale, {
+      const date = new Date(dateString)
+      // Guard against missing/invalid dates (would render "Invalid Date")
+      if (!dateString || isNaN(date.getTime())) return '-'
+      return date.toLocaleDateString(locale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
       })
     }
 
-    onMounted(loadOrders)
+    // Submitted (restocking) orders: independent of the filtered orders load
+    const submittedOrders = ref([])
+    const submittedLoading = ref(true)
+    const submittedError = ref(null)
+
+    const loadSubmittedOrders = async () => {
+      try {
+        submittedLoading.value = true
+        submittedError.value = null
+        submittedOrders.value = await api.getSubmittedOrders()
+      } catch (err) {
+        submittedError.value = t('orders.submittedOrders.loadError') + ': ' + err.message
+      } finally {
+        submittedLoading.value = false
+      }
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadSubmittedOrders()
+    })
 
     return {
       t,
@@ -163,6 +224,9 @@ export default {
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
+      submittedOrders,
+      submittedLoading,
+      submittedError,
       currencySymbol,
       translateProductName,
       translateCustomerName
@@ -201,6 +265,15 @@ export default {
 
 .col-value {
   width: 120px;
+}
+
+.submitted-orders {
+  margin-top: 1.5rem;
+}
+
+.submitted-item {
+  font-size: 0.875rem;
+  color: #0f172a;
 }
 
 /* Items details styling */

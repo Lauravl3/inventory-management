@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,20 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders have been submitted yet.',
+      loadError: 'Failed to load submitted orders',
+      leadTimeDays: '{count} days',
+      table: {
+        orderNumber: 'Order Number',
+        items: 'Items',
+        total: 'Total',
+        submittedDate: 'Submitted',
+        leadTime: 'Delivery Lead Time',
+        expectedDelivery: 'Expected Delivery'
+      }
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -186,6 +201,45 @@ export default {
       trend: 'Trend',
       period: 'Period'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan purchases within a budget, prioritized by urgency',
+    budgetTitle: 'Restocking Budget',
+    budgetLabel: 'Budget',
+    budgetAria: 'Restocking budget',
+    maxBudget: 'Max: {amount}',
+    stats: {
+      budget: 'Budget',
+      plannedSpend: 'Planned Spend',
+      remaining: 'Remaining Budget',
+      itemsRecommended: 'Items Recommended'
+    },
+    recommendations: 'Recommendations',
+    table: {
+      sku: 'SKU',
+      name: 'Item Name',
+      category: 'Category',
+      inStock: 'In Stock',
+      forecast: 'Forecast',
+      shortfall: 'Shortfall',
+      qtyToOrder: 'Qty to Order',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time (Days)',
+      coverage: 'Coverage'
+    },
+    fullyCovered: 'Fully covered',
+    partial: 'Partial',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    empty: 'No items can be recommended with this budget. Increase the budget to see recommendations.',
+    loadError: 'Failed to load recommendations',
+    orderError: 'Failed to place order',
+    orderSuccess: 'Order {orderNumber} placed. Expected delivery: {date}.',
+    viewOrders: 'View submitted orders'
   },
 
   // Filters
